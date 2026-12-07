@@ -168,7 +168,7 @@ begin
   update public.products p set stock = p.stock - c.quantity
   from public.cart_items c where c.user_id = v_uid and c.product_id = p.id;
 
-  delete from public.cart_items where user_id = v_uid;
+  -- the client clears its own cart (RLS-scoped) after this returns
   return v_order_id;
 end; $$;
 

@@ -29,8 +29,14 @@ export default function CartDrawer({ items, onClose, onQty, onOrdered }: Props) 
       p_recipient_phone: phone,
       p_shipping_address: address,
     })
+    if (error) {
+      setBusy(false)
+      return setErr(error.message)
+    }
+    // order is committed; clear this user's cart (RLS limits the delete to own rows)
+    const { data: auth } = await supabase.auth.getUser()
+    if (auth.user) await supabase.from('cart_items').delete().eq('user_id', auth.user.id)
     setBusy(false)
-    if (error) return setErr(error.message)
     onOrdered(data as number)
   }
 
